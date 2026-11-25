@@ -1,0 +1,51 @@
+name: JB Collections Actions storage cleanup
+
+on:
+  schedule:
+    - cron: "45 5 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/actions-storage-cleanup.yml"
+      - ".github/workflows/catalog-static-checks.yml"
+      - ".github/workflows/build-jb-manager-android.yml"
+
+permissions:
+  actions: write
+
+concurrency:
+  group: jb-collections-actions-artifact-cleanup
+  cancel-in-progress: false
+
+jobs:
+  prune-audit-artifacts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete only catalog audit evidence older than seven days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cutoff="$(date -u -d '7 days ago' +'%Y-%m-%dT%H:%M:%SZ')"
+          echo "Deleting catalog audit artifacts older than ${cutoff}."
+          artifact_ids="$(CUTOFF="${cutoff}" gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[]
+              | select(.name | test("^(admin-quality-audit$|dependency-audit$|regression-audit-report$|visual-audit-evidence$|production-visual-audit-evidence$|personal-experience-qa-evidence$)"))
+              | select(.created_at < env.CUTOFF)
+              | .id')"
+          deleted=0
+          if [[ -n "${artifact_ids}" ]]; then
+            while IFS= read -r artifact_id; do
+              [[ -n "${artifact_id}" ]] || continue
+              gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}" >/dev/null
+              deleted=$((deleted + 1))
+            done <<< "${artifact_ids}"
+          fi
+          echo "Deleted ${deleted} matching catalog report artifact(s). APK and release assets are explicitly excluded."
+          echo "### Actions storage cleanup" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- Cutoff: ${cutoff}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- Deleted audit artifacts: ${deleted}" >> "${GITHUB_STEP_SUMMARY}"
