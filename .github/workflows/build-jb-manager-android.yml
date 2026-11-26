@@ -22,7 +22,7 @@ on:
       - feature/jb-manager-android-apk
   workflow_dispatch:
   schedule:
-    - cron: '31 6 * * 1' # Keep the signing-key cache warm every Monday.
+    - cron: '31 6 */4 * *' # Refresh the signing-key cache every four days.
 
 permissions:
   contents: write
