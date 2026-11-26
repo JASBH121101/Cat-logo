@@ -6,14 +6,16 @@
 
 The original signing cache was unavailable. The replacement identity is authorized for one-time generation in recovery run **#438** (workflow run ID `45898484032`). The resulting keystore is expected at `~/.android/debug.keystore` on the GitHub Actions runner.
 
-It is intentionally **not committed to this public repository**.
+Verified public certificate SHA-256: `e9989b346307ad1789a6146d9f746dfe0aab5780901f6a5e38077bf6ad787c6a` (keystore fingerprint and APK signer matched in run #438).
+
+It is intentionally **not committed to this public repository**. The cache was successfully saved by run #438.
 
 ## Where it is preserved
 
 - Workflow: [Build JB Manager Collections APK](.github/workflows/build-jb-manager-android.yml)
 - Status marker: [.github/android-signing-key-persisted](.github/android-signing-key-persisted)
 - Exact Actions cache key: `jb-manager-collections-debug-signing-v2-Linux`
-- Keepalive: scheduled every Monday at 06:31 UTC. It restores and validates the cached certificate to reduce normal cache expiration risk.
+- Keepalive: scheduled every four days at 06:31 UTC. It restores and validates the cached certificate to reduce normal cache expiration risk.
 
 The build workflow is fail-closed: only recovery run #438 may generate the replacement identity. Every later run must restore the exact same cache. If the cache is missing, the workflow stops rather than creating a different certificate that would break installed-app updates.
 
