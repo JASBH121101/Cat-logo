@@ -1,1 +1,13 @@
-Replacement Android signing-key cache v2 has been established. The original signing key cache was lost; the first APK signed with this replacement identity cannot update the old installation and requires uninstalling the old APK before installing the replacement. Future builds must restore this v2 cache and stop if it is missing rather than silently generating another key.
+JB Manager Android signing identity — fixed replacement key
+
+The original Android signing cache was lost. The one-time replacement identity is generated only by the authorized recovery run #438 (workflow run ID 45898484032).
+
+Preservation:
+- Runner file: ~/.android/debug.keystore
+- GitHub Actions cache key: jb-manager-collections-debug-signing-v2-Linux
+- Workflow: .github/workflows/build-jb-manager-android.yml
+- Human-readable instructions: /ANDROID-SIGNING-KEY.md
+- A scheduled keepalive restores and validates the cache every Monday.
+- Future builds MUST restore this exact cache. They must fail closed if it is missing and must NEVER generate another signing identity automatically.
+
+Do not change the cache key/version, delete the cache, or commit the keystore into this public repository. A different certificate breaks Android update compatibility. The previous installed APK requires a one-time uninstall before installing the first replacement-signed APK; subsequent releases must reuse this same identity. GitHub Actions caches can still be manually deleted or evicted, so the scheduled keepalive reduces normal expiry risk but is not a substitute for an owner-managed encrypted backup.
