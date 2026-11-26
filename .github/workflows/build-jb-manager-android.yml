@@ -1117,7 +1117,7 @@ jobs:
           name: JB-Manager-Collections-APK
           path: mobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
 
       - name: Publish APK update release
         env:

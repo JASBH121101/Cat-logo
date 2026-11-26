@@ -292,7 +292,7 @@ jobs:
           name: admin-quality-audit
           path: admin-quality-audit.md
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
       - name: Upload dependency audit report
         if: always()
         uses: actions/upload-artifact@v4
@@ -300,7 +300,7 @@ jobs:
           name: dependency-audit
           path: dependency-audit.md
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
       - name: Upload regression audit report
         if: always()
         uses: actions/upload-artifact@v4
@@ -310,7 +310,7 @@ jobs:
             regression-audit-report.md
             regression-audit-report.json
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
 
       - name: Upload visual audit report and screenshot evidence
         if: always()
@@ -322,7 +322,7 @@ jobs:
             visual-audit-report.json
             artifacts/visual-audit/*.png
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
           compression-level: 6
           overwrite: false
           include-hidden-files: false
@@ -380,7 +380,7 @@ jobs:
           name: production-visual-audit-evidence
           path: artifacts/production-visual-audit/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
           compression-level: 6
 
   personal-experience-audit:
@@ -438,5 +438,5 @@ jobs:
             artifacts/production-visual-audit/ai-visual-review-status.md
             artifacts/production-visual-audit/experience--*.png
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
           compression-level: 6
