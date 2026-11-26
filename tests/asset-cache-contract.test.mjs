@@ -39,10 +39,10 @@ test("all local CSS/JS references are versioned and shared assets use one cache 
 });
 
 test("shared contact-channel styles load after catalog-specific styles", () => {
-  assert.match(styleLinks(techHtml).at(-3) || "", /technology-visual-refresh\\.css\\?v=20261031-limited-edition-vertical-card1/);
-  assert.match(styleLinks(perfumeHtml).at(-3) || "", /perfumeria\\.css\\?v=20261030-desktop-type12/);
-  assert.match(styleLinks(techHtml).at(-2) || "", /contact-channels\\.css\\?v=20261029-theme-contrast1/);
-  assert.match(styleLinks(perfumeHtml).at(-2) || "", /contact-channels\\.css\\?v=20261029-theme-contrast1/);
-  assert.match(styleLinks(techHtml).at(-1) || "", /theme-toggle-polish\\.css\\?v=20261112-theme-toggle1/);
-  assert.match(styleLinks(perfumeHtml).at(-1) || "", /theme-toggle-polish\\.css\\?v=20261112-theme-toggle1/);
+  assert.match(styleLinks(techHtml).at(-3) || "", /technology-visual-refresh\.css\?v=20261031-limited-edition-vertical-card1/);
+  assert.match(styleLinks(perfumeHtml).at(-3) || "", /perfumeria\.css\?v=20261030-desktop-type12/);
+  assert.match(styleLinks(techHtml).at(-2) || "", /contact-channels\.css\?v=20261029-theme-contrast1/);
+  assert.match(styleLinks(perfumeHtml).at(-2) || "", /contact-channels\.css\?v=20261029-theme-contrast1/);
+  assert.match(styleLinks(techHtml).at(-1) || "", /theme-toggle-polish\.css\?v=20261112-theme-toggle1/);
+  assert.match(styleLinks(perfumeHtml).at(-1) || "", /theme-toggle-polish\.css\?v=20261112-theme-toggle1/);
 });
