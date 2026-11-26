@@ -27,6 +27,6 @@ Do not change the cache key/version, delete the Actions cache, or alter the sign
 
 ## Important limitation and recovery
 
-GitHub Actions caches are not immutable archival storage. The weekly keepalive reduces normal expiration risk, but an owner or GitHub storage cleanup could still remove the cache. If that happens, the workflow intentionally fails. Restore the original keystore from a separately controlled encrypted backup; do **not** generate another one unless you deliberately accept another app-signature migration.
+GitHub Actions caches are not immutable archival storage. The four-day keepalive reduces normal expiration risk, but an owner or GitHub storage cleanup could still remove the cache. The Actions cache is the active preserved copy; this repository does not contain a separate encrypted offline backup. If the cache is removed, the workflow intentionally fails instead of changing the certificate. Restore the same keystore from a secure backup; do **not** generate another one unless you deliberately accept another app-signature migration.
 
 The replacement-signed release cannot update an installation signed by the old certificate. The first install of the replacement release requires uninstalling the old APK, which may erase its local app data. Future APKs must all use this same replacement identity.
