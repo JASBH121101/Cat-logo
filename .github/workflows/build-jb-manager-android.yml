@@ -209,26 +209,25 @@ jobs:
         id: android-signing-key
         with:
           path: ~/.android/debug.keystore
-          key: jb-manager-collections-debug-signing-v1-${{ runner.os }}
+          key: jb-manager-collections-debug-signing-v2-${{ runner.os }}
 
-      - name: Ensure stable Android signing key
+      - name: Establish replacement Android signing key
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p "$HOME/.android"
           if [ -f "$HOME/.android/debug.keystore" ]; then
-            echo "Restored the existing signing key for update-compatible builds."
-          elif [ -f .github/android-signing-key-persisted ]; then
-            echo "ERROR: The saved signing key cache is missing. Refusing to generate a different key because it would block app updates." >&2
-            exit 1
+            echo "Restored the replacement signing key from the v2 cache."
           else
+            echo "::warning::The original JB Manager signing key cache was lost. This build will use a NEW signing identity. Android cannot install it as an update over the currently installed APK; uninstalling the old app may remove local data."
             keytool -genkeypair -v \
               -keystore "$HOME/.android/debug.keystore" \
               -storepass android \
               -keypass android \
               -alias androiddebugkey \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-            echo "Created the initial persistent signing key; it will be cached after a successful build."
+              -dname "CN=JB Manager Collections Replacement Release,O=JB Collections,C=NI"
+            echo "Generated replacement signing key; actions/cache will persist it after a successful run."
           fi
 
       - name: Install Capacitor dependencies
@@ -1128,7 +1127,7 @@ jobs:
           TAG="jb-manager-v1.0.$GITHUB_RUN_NUMBER"
           gh release create "$TAG" JB-Manager-Collections.apk \
             --title "JB Manager Collections v1.0.$GITHUB_RUN_NUMBER" \
-            --notes "Update for JB Manager Collections. Download and install the APK on Android; the system will ask you to confirm installation." \
+            --notes "Update for JB Manager Collections. IMPORTANT: This release is signed with a replacement Android signing identity because the original signing key cache was lost. Android will not install it over the previously installed APK. Uninstall the old app first (local app data may be deleted), then install this APK. The replacement key is persisted for future compatible updates." \
             --prerelease
 
       - name: Verify freshly published APK over GitHub and Cloudflare
@@ -1182,7 +1181,7 @@ jobs:
           {
             echo "## JB Manager Collections"
             echo ""
-            echo "The optimized Android release APK was built successfully with the persistent update-compatible signing key."
+            echo "The optimized Android release APK was built successfully with the replacement signing key. This first replacement release requires uninstalling the old signed app before installation; local data may be lost. The new key is cached for future update-compatible builds."
             echo ""
             echo "Download the **JB-Manager-Collections-APK** artifact from this workflow run."
             echo "This signed personal-use APK is not a Play Store production signing release."
