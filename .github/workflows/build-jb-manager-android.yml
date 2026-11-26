@@ -21,12 +21,46 @@ on:
       - main
       - feature/jb-manager-android-apk
   workflow_dispatch:
+  schedule:
+    - cron: '31 6 * * 1' # Keep the signing-key cache warm every Monday.
 
 permissions:
   contents: write
 
 jobs:
+  keep-signing-key-cache-alive:
+    name: Keep Android signing identity available
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Restore the fixed Android signing identity
+        id: android-signing-key
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: jb-manager-collections-debug-signing-v2-${{ runner.os }}
+
+      - name: Validate the preserved signing identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYSTORE="$HOME/.android/debug.keystore"
+          if [ ! -s "$KEYSTORE" ]; then
+            echo "::error::JB Manager signing-key cache is missing. Refusing to generate a replacement identity. Restore the original keystore before building."
+            exit 1
+          fi
+          keytool -list -v -keystore "$KEYSTORE" -storepass android -alias androiddebugkey > "$RUNNER_TEMP/jb-signing-certificate.txt"
+          FINGERPRINT="$(awk -F': ' '/SHA256:/{print $2; exit}' "$RUNNER_TEMP/jb-signing-certificate.txt")"
+          if [ -z "$FINGERPRINT" ]; then
+            echo "::error::Could not validate the preserved JB Manager signing certificate."
+            exit 1
+          fi
+          echo "Preserved JB Manager signing certificate: $FINGERPRINT"
+          echo "Signing identity cache is present and valid."
+
   build-android-apk:
+    if: github.event_name != 'schedule'
     name: Build Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -216,10 +250,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.android"
-          if [ -f "$HOME/.android/debug.keystore" ]; then
-            echo "Restored the replacement signing key from the v2 cache."
-          else
-            echo "::warning::The original JB Manager signing key cache was lost. This build will use a NEW signing identity. Android cannot install it as an update over the currently installed APK; uninstalling the old app may remove local data."
+          if [ -s "$HOME/.android/debug.keystore" ]; then
+            echo "Restored the fixed JB Manager signing identity from the v2 cache."
+          elif [ "$GITHUB_RUN_ID" = "45898484032" ]; then
+            echo "::warning::One-time recovery run #438: generating the replacement Android signing identity authorized for JB Manager."
             keytool -genkeypair -v \
               -keystore "$HOME/.android/debug.keystore" \
               -storepass android \
@@ -227,7 +261,10 @@ jobs:
               -alias androiddebugkey \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=JB Manager Collections Replacement Release,O=JB Collections,C=NI"
-            echo "Generated replacement signing key; actions/cache will persist it after a successful run."
+            echo "Generated the one-time replacement identity. The cache action will save it after this job succeeds."
+          else
+            echo "::error::The fixed JB Manager signing-key cache is missing. Refusing to generate a new certificate because doing so would break Android update compatibility. Restore the existing keystore before rerunning this build."
+            exit 1
           fi
 
       - name: Install Capacitor dependencies
