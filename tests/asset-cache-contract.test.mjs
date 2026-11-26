@@ -4,6 +4,12 @@ import { dirname, normalize, join } from "node:path";
 import test from "node:test";
 
 const pages = ["index.html", "tecnologia/index.html", "perfumeria/index.html", "admin.html", "perfumeria.html", "mensajes.html"];
+const techHtml = readFileSync("tecnologia/index.html", "utf8");
+const perfumeHtml = readFileSync("perfumeria/index.html", "utf8");
+function styleLinks(html) {
+  return [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]+>/g)].map(match => match[0]);
+}
+
 
 function localAssets(htmlPath) {
   const html = readFileSync(htmlPath, "utf8");
