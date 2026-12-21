@@ -1,4 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { buildAdminProductSearchText, normalizeAdminSearchText, paginateAdminRows } from "./admin-inventory-utils.mjs?v=20261221-inventory-utils1";
 import { initProviderTools } from "./admin-provider.js?v=20261031-provider-review4";
 import { detectPrivateChatNotificationEvents, enableAdminNotifications, showAdminNotification } from "./admin-notifications.mjs?v=20261029-native-local-notifications1";
 import { initJbManagerAI } from "./admin-ai.js?v=20261031-fast-copilot2";
@@ -4680,6 +4681,46 @@ function getWorkflowStatus(product) {
   return product?.is_published ? "published" : "unpublished";
 }
 const adminListFilterState = { catalog: "all", taxonomy: "all" };
+const ADMIN_LIST_PAGE_SIZE = 20;
+const adminListPages = { published: 1, unpublished: 1, drafts: 1, trash: 1 };
+
+function resetAdminListPages(key = null) {
+  if (key && Object.prototype.hasOwnProperty.call(adminListPages, key)) {
+    adminListPages[key] = 1;
+    return;
+  }
+  Object.keys(adminListPages).forEach(listKey => { adminListPages[listKey] = 1; });
+}
+
+function paginateAdminList(key, rows) {
+  const result = paginateAdminRows(rows, adminListPages[key], ADMIN_LIST_PAGE_SIZE);
+  adminListPages[key] = result.page;
+  const nav = document.querySelector('[data-admin-pagination="' + key + '"]');
+  if (nav) {
+    nav.hidden = result.pageCount <= 1;
+    const status = nav.querySelector("[data-admin-page-status]");
+    const previous = nav.querySelector('[data-admin-page-action="previous"]');
+    const next = nav.querySelector('[data-admin-page-action="next"]');
+    if (status) {
+      status.textContent = result.total
+        ? "Mostrando " + result.start + "–" + result.end + " de " + result.total + " · Página " + result.page + " de " + result.pageCount
+        : "Sin productos para mostrar";
+    }
+    if (previous) previous.disabled = !result.hasPrevious;
+    if (next) next.disabled = !result.hasNext;
+  }
+  return result.items;
+}
+
+function syncAdminInventoryClearButtons() {
+  document.querySelectorAll("[data-clear-admin-list-filters]").forEach(button => {
+    const key = button.dataset.clearAdminListFilters;
+    const search = document.getElementById(key + "-search");
+    button.disabled = adminListFilterState.catalog === "all" &&
+      adminListFilterState.taxonomy === "all" &&
+      !String(search?.value || "").trim();
+  });
+}
 const TECHNOLOGY_LIST_CATEGORIES = [
   "Celulares", "Laptops", "Tablets", "Gaming", "Consolas",
   "Televisores", "Audio", "Accesorios", "Otros"
@@ -4736,6 +4777,7 @@ function setAdminListFilters({ catalog, taxonomy } = {}) {
     adminListFilterState.catalog = catalog;
   }
   if (typeof taxonomy === "string") adminListFilterState.taxonomy = taxonomy;
+  resetAdminListPages();
   syncAdminListFilterControls();
   renderAdminList();
 }
@@ -4779,18 +4821,14 @@ function summarizeAdminList(rows, visibleRows, pluralLabel, singularLabel, searc
 function renderAdminList() {
   syncAdminListFilterControls();
   const items = products;
-  const searchable = product => [
-    product.name, product.brand, product.model, product.category,
-    product.perfume_details?.family ? perfumeFamilyLabel(product.perfume_details.family) : "",
-    product.perfume_details?.scent_family
-  ].filter(Boolean).join(" ").toLocaleLowerCase("es");
+  const searchable = product => buildAdminProductSearchText(product, perfumeFamilyLabel);
   const byStatus = status => items.filter(product => getWorkflowStatus(product) === status);
   const published = byStatus("published");
   const unpublished = byStatus("unpublished");
   const drafts = byStatus("draft");
   const trash = items.filter(product => ["trash", "deleting"].includes(getWorkflowStatus(product)));
   const filtered = (rows, selector) => {
-    const query = ($(selector)?.value || "").trim().toLocaleLowerCase("es");
+    const query = normalizeAdminSearchText($(selector)?.value || "");
     return rows.filter(product => matchesAdminListFilters(product) && searchable(product).includes(query));
   };
   const svg = {
@@ -4856,19 +4894,23 @@ function renderAdminList() {
       '</div><div class="admin-product-buttons">' + actions + '</div></div></article>';
   }).join("") || '<p class="form-status">' + empty + '</p>';
 
-  const visiblePublished = filtered(published, "#published-search");
-  const visibleUnpublished = filtered(unpublished, "#unpublished-search");
-  const visibleDrafts = filtered(drafts, "#draft-search");
-  const visibleTrash = filtered(trash, "#trash-search");
+  const matchingPublished = filtered(published, "#published-search");
+  const matchingUnpublished = filtered(unpublished, "#unpublished-search");
+  const matchingDrafts = filtered(drafts, "#draft-search");
+  const matchingTrash = filtered(trash, "#trash-search");
+  const visiblePublished = paginateAdminList("published", matchingPublished);
+  const visibleUnpublished = paginateAdminList("unpublished", matchingUnpublished);
+  const visibleDrafts = paginateAdminList("drafts", matchingDrafts);
+  const visibleTrash = paginateAdminList("trash", matchingTrash);
   $("#published-product-list").innerHTML = cards(visiblePublished, "No hay productos publicados que coincidan con estos filtros.");
   $("#unpublished-product-list").innerHTML = cards(visibleUnpublished, "No hay productos no publicados que coincidan con estos filtros.");
   $("#draft-product-list").innerHTML = cards(visibleDrafts, "No hay borradores que coincidan con estos filtros.");
   $("#trash-product-list").innerHTML = cards(visibleTrash, "La papelera no tiene productos que coincidan con estos filtros.", true);
 
-  $("#published-count").textContent = summarizeAdminList(published, visiblePublished, "productos publicados", "producto publicado", $("#published-search")?.value);
-  $("#unpublished-count").textContent = summarizeAdminList(unpublished, visibleUnpublished, "productos no publicados", "producto no publicado", $("#unpublished-search")?.value);
-  $("#draft-count").textContent = summarizeAdminList(drafts, visibleDrafts, "borradores", "borrador", $("#draft-search")?.value);
-  $("#trash-count").textContent = summarizeAdminList(trash, visibleTrash, "productos en papelera", "producto en papelera", $("#trash-search")?.value) +
+  $("#published-count").textContent = summarizeAdminList(published, matchingPublished, "productos publicados", "producto publicado", $("#published-search")?.value);
+  $("#unpublished-count").textContent = summarizeAdminList(unpublished, matchingUnpublished, "productos no publicados", "producto no publicado", $("#unpublished-search")?.value);
+  $("#draft-count").textContent = summarizeAdminList(drafts, matchingDrafts, "borradores", "borrador", $("#draft-search")?.value);
+  $("#trash-count").textContent = summarizeAdminList(trash, matchingTrash, "productos en papelera", "producto en papelera", $("#trash-search")?.value) +
     (trash.length ? " · se eliminan tras 15 días" : " · los productos se conservan durante 15 días antes de eliminarse definitivamente");
 
   // Navigation counters always show the complete inventory across both catalogs.
@@ -4876,11 +4918,13 @@ function renderAdminList() {
   $("#unpublished-nav-count").textContent = unpublished.length;
   $("#draft-nav-count").textContent = drafts.length;
   $("#trash-nav-count").textContent = trash.length;
+  syncAdminInventoryClearButtons();
 }
 
 document.querySelectorAll("[data-admin-catalog-filter]").forEach(select => {
   select.addEventListener("change", () => {
     adminListFilterState.catalog = ["technology", "perfumery"].includes(select.value) ? select.value : "all";
+    resetAdminListPages();
     syncAdminListFilterControls();
     renderAdminList();
   });
@@ -4888,12 +4932,46 @@ document.querySelectorAll("[data-admin-catalog-filter]").forEach(select => {
 document.querySelectorAll("[data-admin-taxonomy-filter]").forEach(select => {
   select.addEventListener("change", () => {
     adminListFilterState.taxonomy = select.value || "all";
+    resetAdminListPages();
     syncAdminListFilterControls();
     renderAdminList();
   });
 });
 
-["#published-search","#unpublished-search","#draft-search","#trash-search"].forEach(s=>$(s)?.addEventListener("input",renderAdminList));
+document.querySelectorAll("[data-admin-list-search]").forEach(input => {
+  input.addEventListener("input", () => {
+    resetAdminListPages(input.dataset.adminListSearch);
+    renderAdminList();
+  });
+});
+
+document.querySelectorAll("[data-admin-pagination]").forEach(nav => {
+  nav.addEventListener("click", event => {
+    const button = event.target.closest("[data-admin-page-action]");
+    if (!button || button.disabled) return;
+    const key = nav.dataset.adminPagination;
+    const currentPage = adminListPages[key] || 1;
+    adminListPages[key] = button.dataset.adminPageAction === "next"
+      ? currentPage + 1
+      : Math.max(1, currentPage - 1);
+    renderAdminList();
+    button.focus();
+  });
+});
+
+document.querySelectorAll("[data-clear-admin-list-filters]").forEach(button => {
+  button.addEventListener("click", () => {
+    const key = button.dataset.clearAdminListFilters;
+    adminListFilterState.catalog = "all";
+    adminListFilterState.taxonomy = "all";
+    resetAdminListPages();
+    const search = document.getElementById(key + "-search");
+    if (search) search.value = "";
+    syncAdminListFilterControls();
+    renderAdminList();
+    search?.focus();
+  });
+});
 document.querySelectorAll("#published-product-list,#unpublished-product-list,#draft-product-list,#trash-product-list").forEach(list=>list.addEventListener("click",async event=>{
   const preview=event.target.closest("[data-preview-product]"), edit=event.target.closest("[data-edit]");
   const trashButton=event.target.closest("[data-trash-product]"), restoreButton=event.target.closest("[data-restore-product]");
