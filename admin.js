@@ -4682,6 +4682,12 @@ function getWorkflowStatus(product) {
 }
 const adminListFilterState = { catalog: "all", taxonomy: "all" };
 const ADMIN_LIST_PAGE_SIZE = 20;
+const ADMIN_LIST_SEARCH_IDS = {
+  published: "published-search",
+  unpublished: "unpublished-search",
+  drafts: "draft-search",
+  trash: "trash-search"
+};
 const adminListPages = { published: 1, unpublished: 1, drafts: 1, trash: 1 };
 
 function resetAdminListPages(key = null) {
@@ -4715,7 +4721,7 @@ function paginateAdminList(key, rows) {
 function syncAdminInventoryClearButtons() {
   document.querySelectorAll("[data-clear-admin-list-filters]").forEach(button => {
     const key = button.dataset.clearAdminListFilters;
-    const search = document.getElementById(key + "-search");
+    const search = document.getElementById(ADMIN_LIST_SEARCH_IDS[key]);
     button.disabled = adminListFilterState.catalog === "all" &&
       adminListFilterState.taxonomy === "all" &&
       !String(search?.value || "").trim();
@@ -4965,7 +4971,7 @@ document.querySelectorAll("[data-clear-admin-list-filters]").forEach(button => {
     adminListFilterState.catalog = "all";
     adminListFilterState.taxonomy = "all";
     resetAdminListPages();
-    const search = document.getElementById(key + "-search");
+    const search = document.getElementById(ADMIN_LIST_SEARCH_IDS[key]);
     if (search) search.value = "";
     syncAdminListFilterControls();
     renderAdminList();
