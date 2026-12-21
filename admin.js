@@ -5596,7 +5596,7 @@ function fillEditor(product) {
   $("#product-tag-exclusive").checked = productIsFeatured;
   $("#product-active").checked = Boolean(product.is_published);
   $("#toggle-product-exclusive")?.setAttribute("aria-pressed",String(productIsFeatured));
-  $("#toggle-product-exclusive")?.setAttribute("aria-label", productIsFeatured ? "Destacado / exclusivo activado" : "Destacar en el catálogo");
+  $("#toggle-product-exclusive")?.setAttribute("aria-label", productIsFeatured ? "Destacar: destacado / exclusivo activado" : "Destacar en el catálogo");
   $("#toggle-product-exclusive")?.classList.toggle("is-active", productIsFeatured);
 
   $("#form-title").textContent = activeCatalogType === "perfumery" ? "Editar fragancia" : "Editar producto";
@@ -5633,7 +5633,7 @@ function setExclusiveToggleUI(value) {
   if (exclusiveTag) exclusiveTag.checked = Boolean(value);
   if (highPerformanceTag && value) highPerformanceTag.checked = false;
   exclusiveToggleButton?.setAttribute("aria-pressed", String(Boolean(value)));
-  exclusiveToggleButton?.setAttribute("aria-label", value ? "Exclusividad activada" : "Marcar como exclusivo");
+  exclusiveToggleButton?.setAttribute("aria-label", value ? "Destacar: exclusividad activada" : "Destacar en el catálogo");
   if (exclusiveToggleButton) exclusiveToggleButton.title = value
     ? "Exclusividad activada. Tocá para desactivarla."
     : "Marcar este producto como exclusivo";
