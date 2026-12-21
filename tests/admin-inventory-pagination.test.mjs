@@ -110,6 +110,12 @@ test("inventory pagination remains responsive, theme-aware and keyboard-visible"
   assert.match(css, /\.admin-list-pagination-actions\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
 });
 
+test("exclusive toggle accessible name retains its visible Destacar label in every state", () => {
+  assert.match(html, /id="toggle-product-exclusive"[^>]*aria-label="Destacar en el catálogo"/);
+  assert.match(admin, /setAttribute\("aria-label", productIsFeatured \? "Destacar: destacado \/ exclusivo activado" : "Destacar en el catálogo"\)/);
+  assert.match(admin, /setAttribute\("aria-label", value \? "Destacar: exclusividad activada" : "Destacar en el catálogo"\)/);
+});
+
 test("inventory regression tests are part of the standard admin test group", () => {
   assert.match(regressionRunner, /tests\/admin-inventory-pagination\.test\.mjs/);
 });
