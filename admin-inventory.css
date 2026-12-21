@@ -1,0 +1,121 @@
+/* JB Manager — inventory navigation helpers.
+   Keeps the existing product rows and business actions unchanged. */
+.admin-list-clear-filters {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--line, #dbe3ef);
+  border-radius: 8px;
+  color: var(--muted, #53627a);
+  background: var(--surface, #fff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.admin-list-clear-filters:hover:not(:disabled) {
+  border-color: var(--accent, #6379d8);
+  color: var(--text, #263a94);
+  background: var(--surface-soft, #f4f6fb);
+}
+.admin-list-clear-filters:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.admin-list-clear-filters:focus-visible,
+.admin-list-pagination button:focus-visible {
+  outline: 2px solid var(--focus, #637ee8);
+  outline-offset: 2px;
+}
+.admin-list-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line, #e0e7f2);
+}
+.admin-list-pagination[hidden] {
+  display: none !important;
+}
+.admin-list-pagination-status {
+  min-width: 0;
+  color: var(--muted, #64748b);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.admin-list-pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-list-pagination button {
+  min-width: 88px;
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 1px solid var(--line, #d7e0ee);
+  border-radius: 8px;
+  color: var(--text, #293b59);
+  background: var(--surface, #fff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.admin-list-pagination button:hover:not(:disabled) {
+  border-color: var(--accent, #6379d8);
+  background: var(--surface-soft, #f4f6fb);
+}
+.admin-list-pagination button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+html[data-theme="dark"] body.admin-body .admin-list-clear-filters,
+html[data-theme="dark"] body.admin-body .admin-list-pagination button {
+  border-color: #35496d;
+  color: #d9e4f8;
+  background: #14223b;
+}
+html[data-theme="dark"] body.admin-body .admin-list-clear-filters:hover:not(:disabled),
+html[data-theme="dark"] body.admin-body .admin-list-pagination button:hover:not(:disabled) {
+  border-color: #7189f1;
+  color: #fff;
+  background: #253666;
+}
+html[data-theme="dark"] body.admin-body .admin-list-pagination {
+  border-color: #35496d;
+}
+html[data-theme="dark"] body.admin-body .admin-list-pagination-status {
+  color: #b7c7e2;
+}
+@media (max-width: 520px) {
+  .admin-list-clear-filters {
+    width: 100%;
+    justify-self: stretch;
+  }
+  .admin-list-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .admin-list-pagination-status {
+    text-align: center;
+  }
+  .admin-list-pagination-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-list-pagination button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-list-clear-filters,
+  .admin-list-pagination button {
+    transition: none !important;
+  }
+}
