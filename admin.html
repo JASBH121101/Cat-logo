@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="styles.css?v=20261027-audit-cascade1">
   <link rel="stylesheet" href="theme-ui.css?v=20261028-limited-edition-icons1">
   <link rel="stylesheet" href="admin-workflow.css?v=20261101-category-aware-form1">
+  <link rel="stylesheet" href="admin-inventory.css?v=20261221-pagination-search1">
   <link rel="stylesheet" href="admin-bulk-import.css?v=20261026-perfume-notes-form2">
   <link rel="stylesheet" href="admin-provider.css?v=20261029-variant-availability-validation1">
   <link rel="stylesheet" href="admin-commission.css?v=20261026-commission-colors3">
@@ -715,9 +716,17 @@
                 <option value="all">Todas las categorías y familias</option>
               </select>
             </label>
+            <button type="button" class="admin-list-clear-filters" data-clear-admin-list-filters="published" disabled>Limpiar filtros y búsqueda</button>
           </div>
-          <label class="search-box admin-search"><span aria-hidden="true">⌕</span><input id="published-search" type="search" aria-label="Buscar productos publicados" placeholder="Buscar producto publicado"></label>
+          <label class="search-box admin-search"><span aria-hidden="true">⌕</span><input data-admin-list-search="published" id="published-search" type="search" aria-label="Buscar productos publicados" placeholder="Buscar producto publicado"></label>
           <div id="published-product-list" class="admin-product-list"></div>
+          <nav class="admin-list-pagination" data-admin-pagination="published" aria-label="Paginación de productos publicados" hidden>
+            <span class="admin-list-pagination-status" data-admin-page-status aria-live="polite">Página 1 de 1</span>
+            <div class="admin-list-pagination-actions">
+              <button type="button" data-admin-page-action="previous" aria-controls="published-product-list" disabled>Anterior</button>
+              <button type="button" data-admin-page-action="next" aria-controls="published-product-list" disabled>Siguiente</button>
+            </div>
+          </nav>
         </section>
       </section>
 
@@ -744,9 +753,17 @@
                 <option value="all">Todas las categorías y familias</option>
               </select>
             </label>
+            <button type="button" class="admin-list-clear-filters" data-clear-admin-list-filters="unpublished" disabled>Limpiar filtros y búsqueda</button>
           </div>
-          <label class="search-box admin-search"><span aria-hidden="true">⌕</span><input id="unpublished-search" type="search" aria-label="Buscar productos no publicados" placeholder="Buscar producto no publicado"></label>
+          <label class="search-box admin-search"><span aria-hidden="true">⌕</span><input data-admin-list-search="unpublished" id="unpublished-search" type="search" aria-label="Buscar productos no publicados" placeholder="Buscar producto no publicado"></label>
           <div id="unpublished-product-list" class="admin-product-list"></div>
+          <nav class="admin-list-pagination" data-admin-pagination="unpublished" aria-label="Paginación de productos no publicados" hidden>
+            <span class="admin-list-pagination-status" data-admin-page-status aria-live="polite">Página 1 de 1</span>
+            <div class="admin-list-pagination-actions">
+              <button type="button" data-admin-page-action="previous" aria-controls="unpublished-product-list" disabled>Anterior</button>
+              <button type="button" data-admin-page-action="next" aria-controls="unpublished-product-list" disabled>Siguiente</button>
+            </div>
+          </nav>
         </section>
       </section>
 
@@ -773,9 +790,17 @@
                 <option value="all">Todas las categorías y familias</option>
               </select>
             </label>
+            <button type="button" class="admin-list-clear-filters" data-clear-admin-list-filters="drafts" disabled>Limpiar filtros y búsqueda</button>
           </div>
-          <label class="search-box admin-search"><span aria-hidden="true">⌕</span><input id="draft-search" type="search" aria-label="Buscar borradores" placeholder="Buscar borrador"></label>
+          <label class="search-box admin-search"><span aria-hidden="true">⌕</span><input data-admin-list-search="drafts" id="draft-search" type="search" aria-label="Buscar borradores" placeholder="Buscar borrador"></label>
           <div id="draft-product-list" class="admin-product-list"></div>
+          <nav class="admin-list-pagination" data-admin-pagination="drafts" aria-label="Paginación de borradores" hidden>
+            <span class="admin-list-pagination-status" data-admin-page-status aria-live="polite">Página 1 de 1</span>
+            <div class="admin-list-pagination-actions">
+              <button type="button" data-admin-page-action="previous" aria-controls="draft-product-list" disabled>Anterior</button>
+              <button type="button" data-admin-page-action="next" aria-controls="draft-product-list" disabled>Siguiente</button>
+            </div>
+          </nav>
         </section>
         <section class="admin-card local-recovery-card" aria-labelledby="local-recovery-title">
           <div class="card-heading"><div><h2 id="local-recovery-title">Borrador local de recuperación</h2><p>Guarda automáticamente los cambios del formulario y las fotografías pendientes.</p></div></div>
@@ -811,9 +836,17 @@
                 <option value="all">Todas las categorías y familias</option>
               </select>
             </label>
+            <button type="button" class="admin-list-clear-filters" data-clear-admin-list-filters="trash" disabled>Limpiar filtros y búsqueda</button>
           </div>
-          <label class="search-box admin-search"><span aria-hidden="true">⌕</span><input id="trash-search" type="search" aria-label="Buscar productos en la papelera" placeholder="Buscar en papelera"></label>
+          <label class="search-box admin-search"><span aria-hidden="true">⌕</span><input data-admin-list-search="trash" id="trash-search" type="search" aria-label="Buscar productos en la papelera" placeholder="Buscar en papelera"></label>
           <div id="trash-product-list" class="admin-product-list"></div>
+          <nav class="admin-list-pagination" data-admin-pagination="trash" aria-label="Paginación de papelera" hidden>
+            <span class="admin-list-pagination-status" data-admin-page-status aria-live="polite">Página 1 de 1</span>
+            <div class="admin-list-pagination-actions">
+              <button type="button" data-admin-page-action="previous" aria-controls="trash-product-list" disabled>Anterior</button>
+              <button type="button" data-admin-page-action="next" aria-controls="trash-product-list" disabled>Siguiente</button>
+            </div>
+          </nav>
         </section>
       </section>
 
